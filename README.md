@@ -89,6 +89,10 @@ and set the limits in [`gate.toml`](gate.toml).
 model or the cases. It answers with both versions on the same machine, comments the report and turns
 red on FAIL. It uses 21 of the 56 cases, because GitHub's machines have no GPU.
 
+**See it fail for real:** [this pull request](https://github.com/omarjesusperezortiz/prompt-gate/pull/1)
+tries the shorter prompt. Refusals fell from 7 of 7 to 0 of 7, and the gate turned red. That run took 24
+minutes without a GPU, which is the price of using a free local model in CI.
+
 ## Limits
 
 - **It only sees what you ask.** The facts check looks for words. One answer in the second try says
