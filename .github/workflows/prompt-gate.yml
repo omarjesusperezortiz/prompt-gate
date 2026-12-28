@@ -1,0 +1,63 @@
+name: Prompt gate
+
+# Runs when something that can change the answers changes.
+on:
+  pull_request:
+    paths: ["prompts/**", "cases/**", "gate.toml", "src/**", ".github/workflows/prompt-gate.yml"]
+
+permissions:
+  contents: read
+  pull-requests: write # for the comment
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+
+      - name: Start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          timeout 60 sh -c 'until curl -sf localhost:11434/api/version; do sleep 1; done'
+
+      # Both versions run on this machine: the same model can answer differently on other hardware.
+      # The code and the cases come from this branch. Only the prompt and the model change.
+      - name: Answer with the version in the base branch
+        run: |
+          mkdir -p out
+          git show "origin/$BASE:prompts/answer.txt" > out/old-prompt.txt
+          git show "origin/$BASE:gate.toml" > out/old-gate.toml
+          MODEL=$(python3 -c 'import tomllib; print(tomllib.load(open("out/old-gate.toml", "rb"))["model"])')
+          ollama pull "$MODEL"
+          uv run prompt-gate run --ci --prompt out/old-prompt.txt --model "$MODEL" --out out/before.json
+        env:
+          BASE: ${{ github.base_ref }}
+
+      - name: Answer with this version
+        run: |
+          ollama pull "$(python3 -c 'import tomllib; print(tomllib.load(open("gate.toml", "rb"))["model"])')"
+          uv run prompt-gate run --ci --out out/after.json
+
+      - name: Compare
+        run: uv run prompt-gate compare out/before.json out/after.json --report out/report.md
+
+      - name: Show the report
+        if: always() && hashFiles('out/report.md') != ''
+        run: |
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          # Pull requests from forks may not write comments. The summary above still works.
+          gh pr comment "$PR" --body-file out/report.md --edit-last --create-if-none || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: answers
+          path: out/

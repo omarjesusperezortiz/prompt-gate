@@ -1,0 +1,10 @@
+# What is tested, and how much worse is too much.
+model = "llama3.2:3b"
+prompt = "prompts/answer.txt"
+cases = "cases/httpx.json"
+
+# The most each score may fall, in percentage points, before the gate fails.
+[max_drop]
+facts = 5
+citations = 5
+refusals = 5

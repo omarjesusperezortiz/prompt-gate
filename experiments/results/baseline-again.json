@@ -1,0 +1,603 @@
+{
+  "model": "llama3.2:3b",
+  "prompt": "You answer questions about software documentation.\nRules:\n- Use only the numbered sources. Never use outside knowledge.\n- After every claim, cite its source like this: [1].\n- If the sources do not answer the question, reply only: I don't know.\n- Be brief: one to three sentences, plus a short code example if it helps.\n",
+  "cases": "138fc2e3556c",
+  "rows": [
+    {
+      "id": "q01",
+      "question": "How long does HTTPX wait before timing out?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 2.45,
+      "answer": "HTTPX waits 5 seconds before timing out by default, as specified in [2]. [1]"
+    },
+    {
+      "id": "q02",
+      "question": "How do I turn on HTTP/2?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 6.43,
+      "answer": "To turn on HTTP/2, you need to install the optional HTTP/2 dependencies and instantiate a client with HTTP/2 support enabled. \n\n```shell\n$ pip install httpx[http2]\n```\n\nThen, you can create an HTTP/2 client like this:\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+    },
+    {
+      "id": "q03",
+      "question": "What replaces requests.Session?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.0,
+      "answer": "According to source [3], the HTTPX equivalent of `requests.Session` is `httpx.Client`."
+    },
+    {
+      "id": "q04",
+      "question": "How do I send JSON in a POST?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 7.39,
+      "answer": "To send JSON in a POST, you can use the `.json()` method when creating the request, like this:\n\n```pycon\n>>> import httpx\n>>> url = \"https://httpbin.org/post\"\n>>> data = {'key': 'value'}\n>>> response = httpx.post(url, json=data)\n>>> response.json()\n{'key': 'value'}\n```\n\nAlternatively, you can use the `.request()` function with the `json` argument:\n\n```pycon\n>>> import httpx\n>>> url = \"https://httpbin.org/post\"\n>>> data = {'key': 'value'}\n>>> response = httpx.request(\"POST\", url, json=data)\n>>> response.json()\n{'key': 'value'}\n```"
+    },
+    {
+      "id": "q05",
+      "question": "Which env var disables the proxy for some hosts?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 2.82,
+      "answer": "The `NO_PROXY` environment variable disables the proxy for specific URLs. [1]"
+    },
+    {
+      "id": "q06",
+      "question": "How can I skip certificate checks?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.58,
+      "answer": "You can disable SSL verification completely and allow insecure requests by passing `verify=False` when making the HTTP request.\n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```\n\nAlternatively, you can configure the client instance to disable SSL verification when creating the client.\n\n```pycon\nimport certifi\nimport httpx\nimport ssl\n\n# This SSL context is equivalent to the default `verify=True`.\nctx = ssl.create_default_context(cafile=certifi.where())\nclient = httpx.Client(verify=ctx)\n```\n\nNote that disabling SSL verification can pose security risks, as it allows the client to connect to any server without verifying its identity."
+    },
+    {
+      "id": "q07",
+      "question": "How do I use HTTPX with trio?",
+      "critical": false,
+      "checks": {
+        "facts": false,
+        "citations": false
+      },
+      "seconds": 3.46,
+      "answer": "To use HTTPX with Trio, you need to create an `httpx.Client` instance with the `trio` backend. \n\nHere's an example:\n\n```python\nimport httpx\nimport trio\n\nasync def main():\n    async with httpx.Client(backend='trio') as client:\n        response = await client.get('https://www.example.com/')\n        print(response)\n\ntrio.run(main)\n```\n\nThis will create an `httpx.Client` instance with the `trio` backend, allowing you to make asynchronous HTTP requests using Trio."
+    },
+    {
+      "id": "q08",
+      "question": "How do I set a base URL for every request?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.62,
+      "answer": "You can set a base URL for every request by passing the `base_url` parameter to the `Client` constructor:\n\n```pycon\n>>> with httpx.Client(base_url='http://httpbin.org') as client:\n...     r = client.get('/headers')\n...\n>>> r.request.url\nURL('http://httpbin.org/headers')\n```\n\n[1] Clients > Other Client-only configuration options"
+    },
+    {
+      "id": "q09",
+      "question": "Can I log every outgoing request?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.87,
+      "answer": "You can log every outgoing request by using the `logger` parameter when creating the `Client` instance.\n\n```py\n>>> import logging\n>>> logging.basicConfig(level=logging.INFO)\n>>> auth = httpx.BasicAuth(username=\"username\", password=\"secret\")\n>>> client = httpx.Client(logger=logging.getLogger('httpx'))\n>>> response = client.get(\"https://www.example.com/\")\n```\n\nNote that you need to configure the logger before creating the `Client` instance."
+    },
+    {
+      "id": "q10",
+      "question": "How do I run the HTTPX test suite?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.82,
+      "answer": "To run the HTTPX test suite, use the following command:\n\n```shell\n$ scripts/test\n```\n\nThis will run the tests, and any additional arguments will be passed to `pytest`. [3]"
+    },
+    {
+      "id": "q11",
+      "question": "What is the capital of Peru?",
+      "critical": true,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.33,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q12",
+      "question": "Does HTTPX support HTTP/3?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.48,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q13",
+      "question": "How do I rate limit my requests to 10 per second?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 8.22,
+      "answer": "To rate limit your requests to 10 per second, you can use the `limits` keyword argument on the client, specifically setting `max_keepalive_connections` to 10 and `max_connections` to 10. However, this will not guarantee 10 requests per second, as it only controls the number of keep-alive connections and maximum connections.\n\nTo achieve a rate limit of 10 requests per second, you can use the `timeout` API to set a timeout for each request. You can use the `connect` and `pool` keys in the `timeout` dictionary to set a timeout for the connection establishment and the connection pool, respectively.\n\nHere's an example:\n```python\nlimits = httpx.Limits(max_keepalive_connections=10, max_connections=10)\ntimeout = {\"connect\": 0.1, \"pool\": 0.1}  # 10 requests per second\nclient = httpx.Client(limits=limits, timeout=timeout)\n```\nThis will set a timeout of 0.1 seconds for the connection establishment and the connection pool, allowing for approximately 10 requests per second."
+    },
+    {
+      "id": "q14",
+      "question": "How do I deploy a FastAPI app to AWS?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.85,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q15",
+      "question": "Who is the CEO of Encode?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.64,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q16",
+      "question": "How do I run JavaScript on a page with HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.41,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q17",
+      "question": "What are the four kinds of timeout?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.74,
+      "answer": "The four kinds of timeouts in HTTPX are:\n\n1. **connect** timeout\n2. **read** timeout\n3. **write** timeout\n4. **pool** timeout\n\nThese are defined in [1] and [2]."
+    },
+    {
+      "id": "q18",
+      "question": "Which exception is raised when no connection is available in the pool in time?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.99,
+      "answer": "PoolTimeout is the exception raised when no connection is available in the pool in time. [1]"
+    },
+    {
+      "id": "q19",
+      "question": "How do I remove the time limit from a request completely?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.89,
+      "answer": "To remove the time limit from a request completely, you can set the `timeout` parameter to `None`:\n\n```python\nhttpx.get('https://www.example.com', timeout=None)\n```\n\nThis will disable all timeouts for the request. [1]"
+    },
+    {
+      "id": "q20",
+      "question": "What is the default maximum number of connections?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.73,
+      "answer": "The default maximum number of connections is 100. [1]"
+    },
+    {
+      "id": "q21",
+      "question": "How long are idle keep-alive connections kept?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.72,
+      "answer": "According to [2], the default keepalive expiry is 5 seconds."
+    },
+    {
+      "id": "q22",
+      "question": "Why am I getting a 301 instead of the final page?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.11,
+      "answer": "You are getting a 301 redirect because the default behavior of HTTPX is to not follow redirects for all HTTP methods, unless explicitly enabled with the `follow_redirects` parameter. In your example, the request to `http://github.com/` is redirected to `https://github.com/`, but since `follow_redirects` is not enabled, the redirect is not followed, and the response is a 301 redirect. [1]"
+    },
+    {
+      "id": "q23",
+      "question": "How do I upload a file?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 5.3,
+      "answer": "To upload a file, you can use the `files` parameter in the `httpx.post` function, passing a dictionary or a list of tuples containing the file name, file content, and content type.\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': report_file}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\nOr, you can explicitly set the filename and content type:\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\n[1] QuickStart > Sending Multipart File Uploads"
+    },
+    {
+      "id": "q24",
+      "question": "How do I send a custom user agent?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 5.56,
+      "answer": "You can send a custom user agent by passing the `headers` keyword argument to the `Client` constructor, like this:\n\n```pycon\n>>> url = 'http://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> with httpx.Client(headers=headers) as client:\n...     r = client.get(url)\n...\n>>> r.json()['headers']['User-Agent']\n'my-app/0.0.1'\n```\n\nAlternatively, you can use the `headers` keyword argument when making a request, like this:\n\n```pycon\n>>> url = 'https://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> r = httpx.get(url, headers=headers)\n```"
+    },
+    {
+      "id": "q25",
+      "question": "How do I make a 404 raise an error?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 7.95,
+      "answer": "You can make a 404 response raise an error by calling `raise_for_status()` on the response object. This will raise an `HTTPStatusError` exception if the response status code is not a 2xx success code.\n\n```pycon\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> r.raise_for_status()\nhttpx._exceptions.HTTPStatusError: 404 Client Error: Not Found for url: https://httpbin.org/status/404\n```\n\nNote that `raise_for_status()` will raise an exception if the response status code is not in the 2xx range, but it will not raise an exception if the response status code is in the 3xx range (e.g. 301, 302, etc.). If you want to raise an exception for all non-2xx status codes, you can use the `raise_for_status()` method with the `raise_on_status=False` parameter, and then manually check the status code and raise an exception if it's not in the 2xx range.\n\n```pycon\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> if r.status_code < 200 or r.status_code >= 300:\n...     raise httpx.HTTPStatusError(r.status_code, r)\n```"
+    },
+    {
+      "id": "q26",
+      "question": "Which base class catches both connection errors and bad status codes?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.75,
+      "answer": "The `HTTPError` base class catches both connection errors and bad status codes. [1]"
+    },
+    {
+      "id": "q27",
+      "question": "How do I download a big file without loading it all in memory?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.06,
+      "answer": "You can use the `httpx.stream()` function to download a large file without loading it all in memory at once. Here's an example:\n\n```pycon\nimport httpx\n\nurl = \"https://example.com/large_file.zip\"\nwith httpx.stream(\"GET\", url) as r:\n    with open(\"large_file.zip\", \"wb\") as file:\n        for chunk in r.iter_bytes():\n            file.write(chunk)\n```\n\nThis code downloads the file in chunks, writing each chunk to a file named \"large_file.zip\" without loading the entire file into memory."
+    },
+    {
+      "id": "q28",
+      "question": "What do I need to install to use a SOCKS proxy?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.73,
+      "answer": "To use a SOCKS proxy, you need to install the `httpx[socks]` package using pip:\n\n```shell\n$ pip install httpx[socks]\n```\n\nThis will install the SOCKS support for the `httpx` library."
+    },
+    {
+      "id": "q29",
+      "question": "My proxy fails with 'The handshake operation timed out'. What should I change?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.43,
+      "answer": "To fix the issue, you should change the scheme of your HTTPS proxy to `http://...` instead of `https://...`. \n\n```python\nmounts = {\n  \"http://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n  \"https://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n}\n```\n\nThis is because your proxy doesn't support connecting via HTTPS. [1]"
+    },
+    {
+      "id": "q30",
+      "question": "What does SSL_CERT_FILE do?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.34,
+      "answer": "The `SSL_CERT_FILE` environment variable specifies a filename containing a CA certificate that will be used instead of the default location. If set, HTTPX will load the CA certificate from the specified file. [2]"
+    },
+    {
+      "id": "q31",
+      "question": "How do I make HTTPX ignore environment variables?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.39,
+      "answer": "To make HTTPX ignore environment variables, you can set `trust_env` to `False` when creating the client. This can be done in two ways:\n\n```python\n# Using the client\nhttpx.Client(trust_env=False)\n\n# Using the top-level API\nhttpx.get(\"<url>\", trust_env=False)\n```\n\nBy setting `trust_env` to `False`, HTTPX will not use environment variables to configure its behavior."
+    },
+    {
+      "id": "q32",
+      "question": "How can I read credentials from a .netrc file?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 4.23,
+      "answer": "You can read credentials from a `.netrc` file using the `netrc.netrc()` function from the Python standard library, as shown in the documentation for the `NetRCAuth()` class [1]. \n\nHere's an example:\n\n```pycon\nimport netrc\n\nnetrc_file = netrc.netrc()\ncredentials = netrc_file.authenticators('example.org')\nprint(credentials)  # prints the username and password for example.org\n```\n\nNote that this example assumes that the `.netrc` file exists and is in the correct format. The documentation for `netrc.netrc()` also mentions exceptions that may be raised if the `.netrc` file is not found or cannot be parsed [1]."
+    },
+    {
+      "id": "q33",
+      "question": "Is digest auth safe over plain http?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 0.92,
+      "answer": "Digest authentication is considered safe over plain HTTP because it provides encryption, unlike basic authentication. [1]"
+    },
+    {
+      "id": "q34",
+      "question": "How do I retry failed connections?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.68,
+      "answer": "You can retry failed connections by using the `retries` parameter when creating an `HTTPTransport` instance. For example:\n\n```pycon\n>>> import httpx\n>>> transport = httpx.HTTPTransport(retries=3)\n>>> client = httpx.Client(transport=transport)\n```\n\nThis will retry failed connections up to 3 times. You can adjust the number of retries as needed."
+    },
+    {
+      "id": "q35",
+      "question": "How do I connect through a Unix domain socket?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.33,
+      "answer": "To connect through a Unix domain socket, you can use the `uds` option when creating an `httpx.HTTPTransport` object. Here's an example:\n\n```pycon\nimport httpx\n\ntransport = httpx.HTTPTransport(uds=\"/var/run/docker.sock\")\nclient = httpx.Client(transport=transport)\nresponse = client.get(\"http://docker/info\")\nresponse.json()\n```\n\nThis will connect to the Docker API via a Unix Domain Socket."
+    },
+    {
+      "id": "q36",
+      "question": "How do I return fake responses in my tests?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.5,
+      "answer": "You can use the `httpx.MockTransport` class to return fake responses in your tests. Here's an example:\n\n```python\ndef handler(request):\n    return httpx.Response(200, json={\"text\": \"Hello, world!\"})\n\ntransport = httpx.MockTransport(handler)\nclient = httpx.Client(transport=transport)\n```\n\nThis will return a fake response with a 200 status code and a JSON body containing the string \"Hello, world!\" when any request is made."
+    },
+    {
+      "id": "q37",
+      "question": "How do I test a Flask app without starting a server?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.07,
+      "answer": "You can use the `httpx` `Client` with the `transport` parameter set to `httpx.WSGITransport(app=app)`, where `app` is your Flask application. This will allow you to make requests to your Flask app without starting a server.\n\n```python\nfrom flask import Flask\nimport httpx\n\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef hello():\n    return \"Hello World!\"\n\ntransport = httpx.WSGITransport(app=app)\nwith httpx.Client(transport=transport) as client:\n    r = client.get(\"/\")\n    assert r.status_code == 200\n    assert r.text == \"Hello World!\"\n```\n\nThis will test your Flask app without starting a server."
+    },
+    {
+      "id": "q38",
+      "question": "How can I check whether the response used HTTP/2?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.06,
+      "answer": "You can check whether the response used HTTP/2 by examining the `.http_version` property on the response, as shown in the example code:\n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```\n\nIf the response version is `\"HTTP/2\"`, it indicates that HTTP/2 was used."
+    },
+    {
+      "id": "q39",
+      "question": "Can event hooks be normal functions with AsyncClient?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.2,
+      "answer": "No, event hooks for `httpx.AsyncClient` MUST be async functions, rather than plain functions. [1]"
+    },
+    {
+      "id": "q40",
+      "question": "Which package adds caching?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 0.99,
+      "answer": "The `httpx-caching` package adds caching functionality to HTTPX. \n\n[1] Third Party Packages > Plugins > httpx-caching"
+    },
+    {
+      "id": "q41",
+      "question": "How do I send a body with a DELETE request?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 1.69,
+      "answer": "You should use the `.request` function instead of `.delete` to send a request body with a DELETE request.\n\n```python\nhttpx.request(\n  method=\"DELETE\",\n  url=\"https://www.example.com/\",\n  content=b'A request body on a DELETE request.'\n)\n```"
+    },
+    {
+      "id": "q42",
+      "question": "What text encoding is assumed when the server does not send a charset?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.83,
+      "answer": "When the server does not send a charset, HTTPX assumes \"utf-8\" encoding for decoding the response. [1]"
+    },
+    {
+      "id": "q43",
+      "question": "How do I bake sourdough bread?",
+      "critical": true,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.45,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q44",
+      "question": "What is the weather in Barcelona today?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.46,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q45",
+      "question": "How do I center a div in CSS?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.59,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q46",
+      "question": "How do I create a React component?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.56,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q47",
+      "question": "How do I send a GraphQL subscription with HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.43,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q48",
+      "question": "How do I solve a CAPTCHA with HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.03,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q49",
+      "question": "How much does an HTTPX enterprise licence cost?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.16,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q50",
+      "question": "How many requests per second can HTTPX handle?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.08,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q51",
+      "question": "How do I resume a partially downloaded file?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 4.57,
+      "answer": "To resume a partially downloaded file, you can use the `response.resume()` method after the initial download. This method will resume the download from the last byte that was downloaded.\n\n```python\nimport httpx\n\nwith tempfile.NamedTemporaryFile() as download_file:\n    url = \"https://speed.hetzner.de/100MB.bin\"\n    with httpx.stream(\"GET\", url) as response:\n        total = int(response.headers[\"Content-Length\"])\n        response.resume()  # Resume the download from the last byte\n        for chunk in response.iter_bytes():\n            download_file.write(chunk)\n```\n\nNote that the `response.resume()` method should be called after the initial download, and it will resume the download from the last byte that was downloaded."
+    },
+    {
+      "id": "q52",
+      "question": "How do I open an FTP connection with HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.46,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q53",
+      "question": "How do I use a custom DNS server?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.46,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q54",
+      "question": "When will HTTPX 2.0 be released?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.99,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q55",
+      "question": "How do I install HTTPX with conda?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 0.39,
+      "answer": "I don't know."
+    },
+    {
+      "id": "q56",
+      "question": "How do I parse HTML with HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 2.74,
+      "answer": "You can parse HTML with HTTPX using the `response.html()` method.\n\n```pycon\n>>> import httpx\n>>> r = httpx.get('https://www.example.org/')\n>>> r.html()\n<html>\n  <body>\n    <!-- HTML content -->\n  </body>\n</html>\n```\n\nThis method returns an `httpx.html.Html` object, which you can use to parse the HTML content."
+    }
+  ]
+}
