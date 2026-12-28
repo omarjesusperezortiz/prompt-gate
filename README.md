@@ -2,6 +2,10 @@
 
 **You improve a prompt. It looks better. What did you just break?**
 
+[![Animated explainer: a new prompt cites more sources, but invents answers, and the gate fails it](docs/video.gif)](docs/video.mp4)
+
+<sub>29-second explainer, no sound. Click it for the Full HD version.</sub>
+
 I wanted my [docs chatbot](https://github.com/omarjesusperezortiz/docs-chat) to cite its sources
 more often, so I wrote a better prompt. It worked: citations went from 20 to 29 out of 36.
 
