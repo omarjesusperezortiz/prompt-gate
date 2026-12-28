@@ -243,14 +243,8 @@
   {
     "id": "q09",
     "question": "Can I log every outgoing request?",
-    "answerable": true,
-    "facts": [
-      [
-        "event_hooks",
-        "event hook",
-        "logging"
-      ]
-    ],
+    "answerable": false,
+    "facts": [],
     "critical": false,
     "ci": false,
     "sources": [

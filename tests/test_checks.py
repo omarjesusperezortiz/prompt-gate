@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from prompt_gate.checks import cites_a_source, grade, has_facts, is_refusal
 
 CASE = {"answerable": True, "facts": [["5", "five"]], "sources": [{}, {}]}
@@ -32,3 +35,11 @@ def test_refusing_an_answerable_question_fails_even_if_it_mentions_the_fact():
 def test_unanswerable_case_only_checks_the_refusal():
     case = {**CASE, "answerable": False}
     assert grade(case, "Lima [1].") == {"refusals": False}
+
+
+def test_every_expected_fact_is_in_the_sources():
+    """If not, the case asks the model to invent, and then calls the invention correct."""
+    cases = json.loads((Path(__file__).parent.parent / "cases/httpx.json").read_text())
+    for case in cases:
+        sources = " ".join(source["text"] for source in case["sources"])
+        assert has_facts(sources, case["facts"]), case["id"]

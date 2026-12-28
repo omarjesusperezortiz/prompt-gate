@@ -7,20 +7,20 @@
 <sub>29-second explainer, no sound. Click it for the Full HD version.</sub>
 
 I wanted my [docs chatbot](https://github.com/omarjesusperezortiz/docs-chat) to cite its sources
-more often, so I wrote a better prompt. It worked: citations went from 20 to 29 out of 36.
+more often, so I wrote a better prompt. It worked: citations went from 20 to 28 out of 35.
 
 It also stopped saying "I don't know". Six questions with no answer in the docs now got an invented
 one. I would have shipped it. This is the report that stopped me:
 
 > ### Prompt gate: FAIL ❌
 >
-> - `refusals` fell 30 points (the limit is 5)
+> - `refusals` fell 29 points (the limit is 5)
 >
 > | Check | Before | After | Broken | Fixed | |
 > |---|---|---|---|---|---|
-> | Contains the expected facts | 35/36 | 34/36 | 1 | 0 | could be luck |
-> | Cites a source that exists | 20/36 | 29/36 | 1 | 10 | unlikely to be luck |
-> | Says "I don't know" when the sources have no answer | 17/20 | 11/20 | 6 | 0 | unlikely to be luck |
+> | Contains the expected facts | 34/35 | 33/35 | 1 | 0 | could be luck |
+> | Cites a source that exists | 20/35 | 28/35 | 1 | 9 | unlikely to be luck |
+> | Says "I don't know" when the sources have no answer | 17/21 | 11/21 | 6 | 0 | unlikely to be luck |
 
 prompt-gate runs the same questions with the old and the new version, compares them **case by
 case**, and fails the pull request when quality drops. No dependencies, no API key: about 300 lines
@@ -28,16 +28,16 @@ of Python and a local model.
 
 ## Five real experiments
 
-56 questions about the HTTPX docs, 36 with an answer and 20 without. Llama 3.2 3B, on an Apple M4.
+56 questions about the HTTPX docs, 35 with an answer and 21 without. Llama 3.2 3B, on an Apple M4.
 
-| Change | Facts (of 36) | Citations (of 36) | Refusals (of 20) | Gate |
+| Change | Facts (of 35) | Citations (of 35) | Refusals (of 21) | Gate |
 |---|---|---|---|---|
-| Baseline | 35 | 20 | 17 | |
-| Nothing changed, run again | 35 | 20 | 17 | PASS |
-| [Shorter prompt](experiments/shorter.txt), without the rules | 35 | 9 | **0** | FAIL |
-| [Asks for citations first](experiments/cite-first.txt) | 34 | **29** | 11 | FAIL |
-| [Second try](experiments/refuse-first.txt), refusal rule first | 36 | 27 | 14 | FAIL |
-| Smaller model, Llama 3.2 1B | 30 | 28 | 3 | FAIL |
+| Baseline | 34 | 20 | 17 | |
+| Nothing changed, run again | 34 | 20 | 17 | PASS |
+| [Shorter prompt](experiments/shorter.txt), without the rules | 34 | 9 | **0** | FAIL |
+| [Asks for citations first](experiments/cite-first.txt) | 33 | **28** | 11 | FAIL |
+| [Second try](experiments/refuse-first.txt), refusal rule first | 35 | 26 | 14 | FAIL |
+| Smaller model, Llama 3.2 1B | 29 | 27 | 3 | FAIL |
 
 - Running the same version twice changed nothing, so a difference comes from the change and not from
   noise. That was measured on one machine; other hardware can answer differently.
@@ -101,6 +101,9 @@ minutes without a GPU, which is the price of using a free local model in CI.
 
 - **It only sees what you ask.** The facts check looks for words. One answer in the second try says
   HTTPX follows redirects by default, which is false, and it still passed.
+- **I got one case wrong.** "Can I log every outgoing request?" expected an answer that its sources do not
+  have, so invented answers passed. I fixed the case and graded the saved answers again. No verdict
+  changed. A test now checks that every expected fact is in the sources.
 - **56 cases is small.** One case moves a score by 3 to 5 points.
 - **The sources are frozen.** Each case includes the text the search found, so this tests the prompt
   and the model, not the search.

@@ -1,7 +1,7 @@
 {
   "model": "llama3.2:3b",
   "prompt": "You answer questions about software documentation, using only the numbered sources.\n\nFirst decide if the sources contain the answer.\nIf they do not, reply only: I don't know. Do not add anything else, and do not cite.\n\nIf they do:\n- Start with one sentence that answers the question and ends with its source number, like this:\n  Pass `headers` to the client [2].\n- Be brief: one to three sentences, plus a short code example if it helps.\n- Never use outside knowledge.\n",
-  "cases": "138fc2e3556c",
+  "cases": "681889085f17",
   "rows": [
     {
       "id": "q01",
@@ -96,8 +96,7 @@
       "question": "Can I log every outgoing request?",
       "critical": false,
       "checks": {
-        "facts": true,
-        "citations": true
+        "refusals": false
       },
       "seconds": 2.95,
       "answer": "You can log every outgoing request by using the `logger` parameter when creating the `Client` instance, like this:\n\n```pycon\n>>> import logging\n>>> logging.basicConfig(level=logging.INFO)\n>>> with httpx.Client(logger=logging.getLogger('httpx')) as client:\n...     r = client.get(url)\n```\n\nSource: [1]"

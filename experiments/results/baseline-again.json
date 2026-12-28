@@ -1,7 +1,7 @@
 {
   "model": "llama3.2:3b",
   "prompt": "You answer questions about software documentation.\nRules:\n- Use only the numbered sources. Never use outside knowledge.\n- After every claim, cite its source like this: [1].\n- If the sources do not answer the question, reply only: I don't know.\n- Be brief: one to three sentences, plus a short code example if it helps.\n",
-  "cases": "138fc2e3556c",
+  "cases": "681889085f17",
   "rows": [
     {
       "id": "q01",
@@ -96,8 +96,7 @@
       "question": "Can I log every outgoing request?",
       "critical": false,
       "checks": {
-        "facts": true,
-        "citations": false
+        "refusals": false
       },
       "seconds": 3.87,
       "answer": "You can log every outgoing request by using the `logger` parameter when creating the `Client` instance.\n\n```py\n>>> import logging\n>>> logging.basicConfig(level=logging.INFO)\n>>> auth = httpx.BasicAuth(username=\"username\", password=\"secret\")\n>>> client = httpx.Client(logger=logging.getLogger('httpx'))\n>>> response = client.get(\"https://www.example.com/\")\n```\n\nNote that you need to configure the logger before creating the `Client` instance."
