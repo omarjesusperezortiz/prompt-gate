@@ -23,6 +23,8 @@ jobs:
       - name: Start Ollama
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
+          # The installer only starts it when systemd is running, and here it may not be.
+          curl -sf localhost:11434/api/version || nohup ollama serve > /tmp/ollama.log 2>&1 &
           timeout 60 sh -c 'until curl -sf localhost:11434/api/version; do sleep 1; done'
 
       # Both versions run on this machine: the same model can answer differently on other hardware.
